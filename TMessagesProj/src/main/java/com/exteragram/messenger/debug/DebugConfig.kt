@@ -20,7 +20,7 @@ import com.exteragram.messenger.config.IntegerPref
 
 var debugCameraMetrics by BooleanPref(false)
 var forceCompactSavedMusic by BooleanPref(false)
-var disableApiRequests by BooleanPref(false)
+var disableApiRequests by BooleanPref(true)
 var disableChatFadeWallpaperBlend by BooleanPref(false)
 var chatFadeUseWhiteBackground by BooleanPref(false)
 var profileColorDesign by BooleanPref(false)

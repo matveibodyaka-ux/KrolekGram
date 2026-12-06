@@ -36,7 +36,7 @@ object DonationLauncher {
         return isDonationLink(details) || name.lowercase(Locale.ROOT).contains(REMOTE_NAME)
     }
 
-    private fun donates(): Set<String> = RemoteUtils.getStringSetConfigValue(RemoteUtils.DONATES, emptySet())
+    private fun donates(): Set<String> = emptySet()
 
     @JvmStatic
     fun isDonationLink(url: String): Boolean {

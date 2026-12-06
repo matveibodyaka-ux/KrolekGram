@@ -48,7 +48,7 @@ public class AppUtils {
 
     // do not change or remove this part of the code if you're making public fork
     private static final String EXPECTED_SIGNATURE = "VdBS+IkXbbu+mQuHS4vyXw==";
-    private static final String EXPECTED_PACKAGE_NAME = "com.exteragram.messenger";
+    private static final String EXPECTED_PACKAGE_NAME = "com.krolekgram.messenger";
 
     private static Gson gson;
 

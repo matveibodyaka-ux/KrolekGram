@@ -80,7 +80,7 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
         }
 
         private fun parseDonates(key: String): List<Donate> {
-            val donates = RemoteUtils.getStringSetConfigValue(key, emptySet())
+            val donates = emptySet<String>()
             val donateList = ArrayList<Donate>()
             for (d in donates) {
                 val tokens = d.split("#")
