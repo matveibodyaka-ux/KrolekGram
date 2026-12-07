@@ -56,7 +56,7 @@ jobs:
             -storepass "$STORE_PASS" -keypass "$STORE_PASS" -dname "CN=KrolekGram"
           {
             echo "APP_ID = $TG_API_ID"
-            echo "APP_HASH = $TG_API_HASH"
+            echo "APP_HASH = \"$TG_API_HASH\""
             echo "MAPS_V2_API = ${MAPS_KEY:-none}"
             echo ""
             echo "SIGNING_KEY_PASSWORD = $STORE_PASS"
