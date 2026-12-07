@@ -1,0 +1,85 @@
+name: Build KrolekGram
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Gradle variant: AppType + MinApi + BuildType (lite = no plugins)"
+        required: true
+        default: "LiteAfatRelease"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h /
+
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install NDK and CMake
+        run: |
+          SDKM="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;29.0.14206865" "cmake;3.22.1"
+
+      - name: Create API_KEYS and a test signing key
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          MAPS_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
+            echo "Add secrets TG_API_ID and TG_API_HASH: Settings -> Secrets and variables -> Actions"
+            exit 1
+          fi
+          STORE_PASS="$(openssl rand -hex 12)"
+          echo "::add-mask::$STORE_PASS"
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks \
+            -alias krolek -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$STORE_PASS" -keypass "$STORE_PASS" -dname "CN=KrolekGram"
+          {
+            echo "APP_ID = $TG_API_ID"
+            echo "APP_HASH = $TG_API_HASH"
+            echo "MAPS_V2_API = ${MAPS_KEY:-none}"
+            echo ""
+            echo "SIGNING_KEY_PASSWORD = $STORE_PASS"
+            echo "SIGNING_KEY_ALIAS = krolek"
+            echo "SIGNING_KEY_STORE_PASSWORD = $STORE_PASS"
+          } > API_KEYS
+          echo "Signing config in build.gradle:"
+          grep -n "storeFile" TMessagesProj/build.gradle || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          [[ "$VARIANT" =~ ^[A-Za-z0-9]+$ ]] || { echo "Bad variant"; exit 1; }
+          chmod +x gradlew
+          ./gradlew ":TMessagesProj:assemble${VARIANT}" --stacktrace --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KrolekGram-${{ inputs.variant }}
+          path: TMessagesProj/build/outputs/apk/**/*.apk
+          if-no-files-found: error
