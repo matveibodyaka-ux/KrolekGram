@@ -66,16 +66,25 @@ jobs:
           echo "Signing config in build.gradle:"
           grep -n "storeFile" TMessagesProj/build.gradle || true
 
-      - name: Set up Gradle
+      - name: Read Gradle version from the wrapper settings
+        id: gv
+        run: |
+          V="$(sed -n 's#.*gradle-\([0-9][0-9.]*\)-\(bin\|all\)\.zip.*#\1#p' gradle/wrapper/gradle-wrapper.properties | head -1)"
+          echo "version=${V:-8.13}" >> "$GITHUB_OUTPUT"
+          echo "Gradle version: ${V:-8.13}"
+
+      - name: Set up Gradle (official distribution, repo wrapper jar is not used)
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ steps.gv.outputs.version }}
+          validate-wrappers: false
 
       - name: Build APK
         env:
           VARIANT: ${{ inputs.variant }}
         run: |
           [[ "$VARIANT" =~ ^[A-Za-z0-9]+$ ]] || { echo "Bad variant"; exit 1; }
-          chmod +x gradlew
-          ./gradlew ":TMessagesProj:assemble${VARIANT}" --stacktrace --no-daemon
+          gradle ":TMessagesProj:assemble${VARIANT}" --stacktrace --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
