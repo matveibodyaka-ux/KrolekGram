@@ -7,6 +7,7 @@
  */
 
 package org.telegram.ui.Cells;
+import com.krolekgram.streak.StreakManager;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
@@ -2424,6 +2425,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         nameString = showTopicIconInName ? ForumUtilities.getTopicSpannedName(forumTopic, Theme.dialogs_namePaint[paintIndex], topicIconInName, false) : AndroidUtilities.escape(forumTopic.title);
                     } else {
                         nameString = AndroidUtilities.escape(UserObject.getUserName(user));
+                        if (user != null && user.bot == false) { String krolekFire = StreakManager.badge(currentAccount, user.id); if (krolekFire != null) { nameString = nameString.toString() + " " + krolekFire; } }
                     }
                 }
                 if (nameString != null && nameString.length() == 0) {

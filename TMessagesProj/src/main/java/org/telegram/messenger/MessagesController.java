@@ -22203,6 +22203,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean updateInterfaceWithMessages(long dialogId, ArrayList<MessageObject> messages, int mode) {
+        com.krolekgram.streak.StreakManager.onMessages(currentAccount, dialogId, messages, mode);
         if (messages == null || messages.isEmpty()) {
             return false;
         }
