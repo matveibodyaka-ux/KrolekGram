@@ -516,6 +516,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         checkUi_contactsOrFeedTabVisible(false);
         checkUi_callTabVisible(getUserConfig().showCallsTab, false);
+        { GlassTabView krShop = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.GIFT, R.string.KrolekShop); krShop.setOnClickListener(shopV -> presentFragment(new com.krolekgram.shop.ShopActivity())); tabsView.addTabToIgnoreClick(krShop); tabsView.addView(krShop); tabsView.setViewVisible(krShop, true, false); }
 
         selectTab(viewPager.getCurrentPosition(), false);
 
