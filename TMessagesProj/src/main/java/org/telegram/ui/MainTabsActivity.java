@@ -105,7 +105,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private boolean isFeedTabEnabled() {
-        return ExteraConfig.getShowFeedTab();
+        return false;
     }
 
     private boolean hasContactsOrFeedTab() {
