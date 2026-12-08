@@ -107,6 +107,7 @@ public class ShopActivity extends BaseFragment {
 
     private void rebuild(Context context) {
         content.removeAllViews();
+        { android.widget.ImageView krImg = new android.widget.ImageView(context); krImg.setImageResource(R.drawable.krolek_shop); LinearLayout.LayoutParams krLp = new LinearLayout.LayoutParams(dp(150), dp(150)); krLp.gravity = Gravity.CENTER_HORIZONTAL; krImg.setLayoutParams(krLp); content.addView(krImg); android.animation.ObjectAnimator krAnim = android.animation.ObjectAnimator.ofPropertyValuesHolder(krImg, android.animation.PropertyValuesHolder.ofFloat("rotation", -4f, 4f), android.animation.PropertyValuesHolder.ofFloat("scaleX", 1f, 1.07f), android.animation.PropertyValuesHolder.ofFloat("scaleY", 1f, 1.07f)); krAnim.setDuration(1300); krAnim.setRepeatMode(android.animation.ValueAnimator.REVERSE); krAnim.setRepeatCount(android.animation.ValueAnimator.INFINITE); krAnim.start(); }
         int textColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
 
         coinsView = new TextView(context);

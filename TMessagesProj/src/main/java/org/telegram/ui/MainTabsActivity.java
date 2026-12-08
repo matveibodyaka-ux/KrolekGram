@@ -516,7 +516,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         checkUi_contactsOrFeedTabVisible(false);
         checkUi_callTabVisible(getUserConfig().showCallsTab, false);
-        { GlassTabView krShop = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.GIFT, R.string.KrolekShop); krShop.setOnClickListener(shopV -> presentFragment(new com.krolekgram.shop.ShopActivity())); tabsView.addTabToIgnoreClick(krShop); tabsView.addView(krShop); tabsView.setViewVisible(krShop, true, false); }
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -556,6 +555,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsUiHelper.getTabsViewHeightDp(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
+        { android.widget.ImageView krShopBtn = new android.widget.ImageView(context); krShopBtn.setImageResource(R.drawable.krolek_shop); krShopBtn.setOnClickListener(shopV -> presentFragment(new com.krolekgram.shop.ShopActivity())); contentView.addView(krShopBtn, LayoutHelper.createFrame(64, 64, Gravity.BOTTOM | Gravity.LEFT, 14, 0, 0, MainTabsUiHelper.getTabsViewHeightDp() + 14)); android.animation.ObjectAnimator krShopAnim = android.animation.ObjectAnimator.ofPropertyValuesHolder(krShopBtn, android.animation.PropertyValuesHolder.ofFloat("rotation", -5f, 5f), android.animation.PropertyValuesHolder.ofFloat("scaleX", 1f, 1.08f), android.animation.PropertyValuesHolder.ofFloat("scaleY", 1f, 1.08f)); krShopAnim.setDuration(1300); krShopAnim.setRepeatMode(android.animation.ValueAnimator.REVERSE); krShopAnim.setRepeatCount(android.animation.ValueAnimator.INFINITE); krShopAnim.start(); }
 
         updateLayoutWrapper = new UpdateLayoutWrapper(context);
         contentView.addView(updateLayoutWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
