@@ -104,6 +104,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return count;
     }
 
+    @Override public void onActivityResultFragment(int requestCode, int resultCode, android.content.Intent data) { super.onActivityResultFragment(requestCode, resultCode, data); BaseFragment krF = getCurrentVisibleFragment(); if (krF != null) { krF.onActivityResultFragment(requestCode, resultCode, data); } }
     private boolean isFeedTabEnabled() {
         return false;
     }

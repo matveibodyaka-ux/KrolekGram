@@ -76,6 +76,7 @@ import com.exteragram.messenger.api.dto.BadgeDTO;
 import com.exteragram.messenger.utils.ui.ChatHeaderUiHelper;
 
 public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.Target, NotificationCenter.NotificationCenterDelegate, Theme.Colorable {
+    private android.view.View krBadge;
 
     private static final int ANIMATOR_ID_TIME_ITEM_VISIBLE = 0;
     private final BoolAnimator animatorTimeVisible = new BoolAnimator(ANIMATOR_ID_TIME_ITEM_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 320);
@@ -1012,7 +1013,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, BadgeDTO badge, TLRPC.EmojiStatus emojiStatus, boolean animated) {
-        if (value != null && parentFragment != null) { TLRPC.User krUser = parentFragment.getCurrentUser(); if (krUser != null && krUser.bot == false && krUser.id != org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) { String krFire = com.krolekgram.streak.StreakManager.badge(currentAccount, krUser.id); if (krFire != null) { value = com.krolekgram.streak.StreakFlameSpan.decorate(value, krFire); } } }
+        if (krBadge == null && parentFragment != null) { TLRPC.User krUser = parentFragment.getCurrentUser(); if (krUser != null && !krUser.bot && krUser.id != org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) { krBadge = new com.krolekgram.streak.StreakBadgeView(getContext(), currentAccount, krUser.id); addView(krBadge, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 24, android.view.Gravity.TOP | android.view.Gravity.RIGHT, 0, 6, 10, 0)); } }
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }
