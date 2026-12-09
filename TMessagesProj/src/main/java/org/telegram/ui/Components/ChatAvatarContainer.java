@@ -76,6 +76,7 @@ import com.exteragram.messenger.api.dto.BadgeDTO;
 import com.exteragram.messenger.utils.ui.ChatHeaderUiHelper;
 
 public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.Target, NotificationCenter.NotificationCenterDelegate, Theme.Colorable {
+    private android.view.View krBadge;
 
     private static final int ANIMATOR_ID_TIME_ITEM_VISIBLE = 0;
     private final BoolAnimator animatorTimeVisible = new BoolAnimator(ANIMATOR_ID_TIME_ITEM_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 320);
@@ -843,6 +844,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                 titleTextLargerCopyView.layout(l, viewTop + dp(10), l + titleTextLargerCopyView.getMeasuredWidth(), viewTop + titleTextLargerCopyView.getTextHeight() + dp(10));
             }
         }
+        if (krBadge != null) { krBadge.measure(android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)); if (krBadge.getMeasuredWidth() > 0) { int krIcons = 0; if (titleTextView.getRightDrawable() != null) { krIcons += titleTextView.getRightDrawable().getBounds().width() + dp(4); } if (titleTextView.getRightDrawable2() != null) { krIcons += titleTextView.getRightDrawable2().getBounds().width() + dp(4); } int krX = Math.min(titleTextView.getLeft() + titleTextView.getTextWidth() + krIcons + dp(6), (right - left) - krBadge.getMeasuredWidth() - dp(4)); int krY = titleTextView.getTop() + (titleTextView.getTextHeight() - krBadge.getMeasuredHeight()) / 2; krBadge.layout(krX, krY, krX + krBadge.getMeasuredWidth(), krY + krBadge.getMeasuredHeight()); } }
         final float badgeSizeOffsetDp = avatarSizeInDp - 42f;
         if (communityItem != null) {
             int communityLeft = avatarOffsetX + leftPadding + dp(29f + badgeSizeOffsetDp);
@@ -1012,6 +1014,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, BadgeDTO badge, TLRPC.EmojiStatus emojiStatus, boolean animated) {
+        if (krBadge == null && parentFragment != null) { TLRPC.User krUser = parentFragment.getCurrentUser(); if (krUser != null && !krUser.bot && krUser.id != org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) { krBadge = new com.krolekgram.streak.StreakBadgeView(getContext(), currentAccount, krUser.id); addView(krBadge, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 24, android.view.Gravity.TOP | android.view.Gravity.RIGHT, 0, 6, 10, 0)); } }
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }
