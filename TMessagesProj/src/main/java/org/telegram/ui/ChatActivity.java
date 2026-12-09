@@ -7335,6 +7335,7 @@ public class ChatActivity extends BaseFragment implements
         glassEngine.addScrolledView(chatListView);
 
         contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        if (currentUser != null && !currentUser.bot && currentUser.id != getUserConfig().getClientUserId()) { contentView.addView(new com.krolekgram.streak.StreakBadgeView(context, currentAccount, currentUser.id), LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 28, Gravity.TOP | Gravity.RIGHT, 0, 100, 14, 0)); }
 
         chatActivityFadeView = new ChatActivityFadeView(context);
         chatActivityFadeView.setResourcesProvider(themeDelegate);
