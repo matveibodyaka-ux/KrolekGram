@@ -1510,7 +1510,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (fading) {
                 canvas.restore();
             }
-            if (y1 > 0 && com.krolekgram.shop.BannerHelper.has()) { com.krolekgram.shop.BannerHelper.draw(canvas, getMeasuredWidth(), y1); }
+            if (y1 > 0 && (myProfile || userId == getUserConfig().getClientUserId()) && com.krolekgram.shop.BannerHelper.has()) { com.krolekgram.shop.BannerHelper.draw(canvas, getMeasuredWidth(), y1); }
             // below y1 the header of the media is glass: headerFadeView, over the pages. Leaving the media the header
             // grows back from the top while the media are already lower: the screen's background between them
             if (mediaHeaderAnimationProgress > 0 && y1 < v && sharedMediaLayout != null && sharedMediaLayout.isAttachedToWindow()) {
@@ -5520,7 +5520,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         topView.setBackgroundColorId(peerColor, false);
         topView.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray));
         frameLayout.addView(topView);
-        if (userId == getUserConfig().getClientUserId()) { topView.setOnClickListener(krV -> { try { android.content.Intent krI = new android.content.Intent(android.content.Intent.ACTION_PICK); krI.setType("image/*"); startActivityForResult(krI, com.krolekgram.shop.BannerHelper.REQUEST_CODE); } catch (Throwable krE) { } }); topView.setOnLongClickListener(krV -> { if (com.krolekgram.shop.BannerHelper.has()) { com.krolekgram.shop.BannerHelper.clear(); topView.invalidate(); if (getParentActivity() != null) { android.widget.Toast.makeText(getParentActivity(), "Баннер убран", android.widget.Toast.LENGTH_SHORT).show(); } return true; } return false; }); }
 
         animatedStatusView = new AnimatedStatusView(context, 20, 60);
         animatedStatusView.setPivotX(dp(30));
@@ -5714,7 +5713,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         updateAvatarStories();
         avatarImage.setOnLongClickListener(v -> {
-        if (userId == getUserConfig().getClientUserId() && avatarBig == null && isTopic == false) { new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity()).setTitle("Аватарка").setItems(new CharSequence[]{"Рамка (магазин)", "Баннер из галереи", "Убрать баннер", "Открыть фото"}, (krD, krWhich) -> { if (krWhich == 0) { presentFragment(new com.krolekgram.shop.ShopActivity()); } else if (krWhich == 1) { try { android.content.Intent krI2 = new android.content.Intent(android.content.Intent.ACTION_PICK); krI2.setType("image/*"); startActivityForResult(krI2, com.krolekgram.shop.BannerHelper.REQUEST_CODE); } catch (Throwable krE2) { } } else if (krWhich == 2) { com.krolekgram.shop.BannerHelper.clear(); if (topView != null) { topView.invalidate(); } } else if (expandAvatar() == false) { openAvatar(); } }).show(); return true; }
+        if ((myProfile || userId == getUserConfig().getClientUserId()) && avatarBig == null && isTopic == false) { new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity()).setTitle("Аватарка").setItems(new CharSequence[]{"Рамка (магазин)", "Баннер из галереи", "Убрать баннер", "Открыть фото"}, (krD, krWhich) -> { if (krWhich == 0) { presentFragment(new com.krolekgram.shop.ShopActivity()); } else if (krWhich == 1) { try { android.content.Intent krI2 = new android.content.Intent(android.content.Intent.ACTION_PICK); krI2.setType("image/*"); startActivityForResult(krI2, com.krolekgram.shop.BannerHelper.REQUEST_CODE); } catch (Throwable krE2) { } } else if (krWhich == 2) { com.krolekgram.shop.BannerHelper.clear(); if (topView != null) { topView.invalidate(); } } else if (expandAvatar() == false) { openAvatar(); } }).show(); return true; }
             if (avatarBig != null || isTopic) {
                 return false;
             }
@@ -5746,7 +5745,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         avatarProgressView.setProgressColor(0xffffffff);
         avatarProgressView.setNoProgress(false);
         avatarContainer.addView(avatarProgressView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-        avatarContainer.addView(new com.krolekgram.shop.AvatarFrameView(context), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        if ((myProfile || userId == getUserConfig().getClientUserId())) avatarContainer.addView(new com.krolekgram.shop.AvatarFrameView(context), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         timeItem = new ImageView(context);
         timeItem.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(10), AndroidUtilities.dp(5), AndroidUtilities.dp(5));
