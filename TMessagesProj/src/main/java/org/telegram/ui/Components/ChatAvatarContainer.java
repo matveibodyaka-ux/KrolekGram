@@ -1012,7 +1012,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, BadgeDTO badge, TLRPC.EmojiStatus emojiStatus, boolean animated) {
-        if (value != null && parentFragment != null) { TLRPC.User krUser = parentFragment.getCurrentUser(); if (krUser != null && krUser.bot == false && krUser.id != org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) { String krFire = com.krolekgram.streak.StreakManager.badge(currentAccount, krUser.id); if (krFire == null) { krFire = "0"; } if (krFire != null) { value = com.krolekgram.streak.StreakFlameSpan.decorate(value, krFire); } } }
+        if (value != null && parentFragment != null) { TLRPC.User krUser = parentFragment.getCurrentUser(); if (krUser != null && krUser.bot == false && krUser.id != org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) { String krFire = com.krolekgram.streak.StreakManager.badge(currentAccount, krUser.id); if (krFire != null) { value = com.krolekgram.streak.StreakFlameSpan.decorate(value, krFire); } } }
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }

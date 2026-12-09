@@ -7335,7 +7335,6 @@ public class ChatActivity extends BaseFragment implements
         glassEngine.addScrolledView(chatListView);
 
         contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-        if (currentUser != null && !currentUser.bot && currentUser.id != getUserConfig().getClientUserId()) { final com.krolekgram.streak.FlameMascotView krMascot = new com.krolekgram.streak.FlameMascotView(context, currentAccount, currentUser.id); krMascot.setOnClickListener(krV -> presentFragment(new com.krolekgram.streak.StreakActivity(com.krolekgram.streak.FlameMascotView.daysFor(currentAccount, currentUser.id)))); contentView.addView(krMascot, LayoutHelper.createFrame(90, 115, Gravity.TOP | Gravity.RIGHT, 0, 110, 10, 0)); }
 
         chatActivityFadeView = new ChatActivityFadeView(context);
         chatActivityFadeView.setResourcesProvider(themeDelegate);

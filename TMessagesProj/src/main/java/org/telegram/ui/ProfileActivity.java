@@ -1485,6 +1485,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     backgroundPaint.setAlpha((int) (0xFF * progressToGradient));
                     canvas.drawRect(0, 0, getMeasuredWidth(), y1, backgroundPaint);
                 }
+                if (com.krolekgram.shop.BannerHelper.has()) { com.krolekgram.shop.BannerHelper.draw(canvas, getMeasuredWidth(), y1); }
                 if (hasEmoji && !capturing) {
                     final float loadedScale = emojiLoadedT.set(isEmojiLoaded());
                     boolean shoudIgnore = openAnimationInProgress && playProfileAnimation == 2;
@@ -5519,6 +5520,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         topView.setBackgroundColorId(peerColor, false);
         topView.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray));
         frameLayout.addView(topView);
+        if (userId == getUserConfig().getClientUserId()) { topView.setOnClickListener(krV -> { try { android.content.Intent krI = new android.content.Intent(android.content.Intent.ACTION_PICK); krI.setType("image/*"); startActivityForResult(krI, com.krolekgram.shop.BannerHelper.REQUEST_CODE); } catch (Throwable krE) { } }); topView.setOnLongClickListener(krV -> { if (com.krolekgram.shop.BannerHelper.has()) { com.krolekgram.shop.BannerHelper.clear(); topView.invalidate(); if (getParentActivity() != null) { android.widget.Toast.makeText(getParentActivity(), "Баннер убран", android.widget.Toast.LENGTH_SHORT).show(); } return true; } return false; }); }
 
         animatedStatusView = new AnimatedStatusView(context, 20, 60);
         animatedStatusView.setPivotX(dp(30));
@@ -5712,6 +5714,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         updateAvatarStories();
         avatarImage.setOnLongClickListener(v -> {
+        if (userId == getUserConfig().getClientUserId() && avatarBig == null && isTopic == false) { new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity()).setTitle("Аватарка").setItems(new CharSequence[]{"Рамка (магазин)", "Баннер из галереи", "Убрать баннер", "Открыть фото"}, (krD, krWhich) -> { if (krWhich == 0) { presentFragment(new com.krolekgram.shop.ShopActivity()); } else if (krWhich == 1) { try { android.content.Intent krI2 = new android.content.Intent(android.content.Intent.ACTION_PICK); krI2.setType("image/*"); startActivityForResult(krI2, com.krolekgram.shop.BannerHelper.REQUEST_CODE); } catch (Throwable krE2) { } } else if (krWhich == 2) { com.krolekgram.shop.BannerHelper.clear(); if (topView != null) { topView.invalidate(); } } else if (expandAvatar() == false) { openAvatar(); } }).show(); return true; }
             if (avatarBig != null || isTopic) {
                 return false;
             }
@@ -5743,6 +5746,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         avatarProgressView.setProgressColor(0xffffffff);
         avatarProgressView.setNoProgress(false);
         avatarContainer.addView(avatarProgressView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        avatarContainer.addView(new com.krolekgram.shop.AvatarFrameView(context), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         timeItem = new ImageView(context);
         timeItem.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(10), AndroidUtilities.dp(5), AndroidUtilities.dp(5));
@@ -13885,6 +13889,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
         super.onActivityResultFragment(requestCode, resultCode, data);
+        if (requestCode == com.krolekgram.shop.BannerHelper.REQUEST_CODE) { if (resultCode == android.app.Activity.RESULT_OK && data != null && data.getData() != null && getParentActivity() != null) { boolean krOk = com.krolekgram.shop.BannerHelper.save(getParentActivity(), data.getData()); if (topView != null) { topView.invalidate(); } android.widget.Toast.makeText(getParentActivity(), krOk ? "Баннер установлен" : "Не удалось загрузить картинку", android.widget.Toast.LENGTH_SHORT).show(); } return; }
         if (imageUpdater != null) {
             imageUpdater.onActivityResult(requestCode, resultCode, data);
         }
