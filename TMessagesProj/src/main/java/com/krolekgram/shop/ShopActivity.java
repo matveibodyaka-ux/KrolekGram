@@ -39,15 +39,20 @@ public class ShopActivity extends BaseFragment {
             {"frame_fire", "Огненная рамка", "Рамки", "300"},
             {"frame_gold", "Золотая рамка", "Рамки", "400"},
             {"frame_neon", "Неоновая рамка", "Рамки", "500"},
+            {"frame_rainbow", "Радужная рамка", "Рамки", "600"},
+            {"frame_ice", "Ледяная рамка", "Рамки", "400"},
+            {"frame_pink", "Розовая рамка", "Рамки", "400"},
             {"color_orange", "Оранжевый профиль", "Цвет профиля", "200"},
             {"color_violet", "Фиолетовый профиль", "Цвет профиля", "200"},
             {"color_green", "Зелёный профиль", "Цвет профиля", "200"},
+            {"color_blue", "Синий профиль", "Цвет профиля", "200"},
+            {"color_red", "Красный профиль", "Цвет профиля", "200"},
+            {"color_pink", "Розовый профиль", "Цвет профиля", "200"},
             {"banner_flames", "Баннер: пламя", "Баннеры", "350"},
-            {"banner_night", "Баннер: ночь", "Баннеры", "350"},
-            {"font_bold", "Жирный ник", "Шрифт ника", "150"},
-            {"font_mono", "Моноширинный ник", "Шрифт ника", "150"},
-            {"font_italic", "Курсивный ник", "Шрифт ника", "150"},
-            {"theme_black_orange", "Чёрно-оранжевая тема", "Темы", "0"},
+            {"banner_night", "Баннер: ночное небо", "Баннеры", "350"},
+            {"banner_sunset", "Баннер: закат", "Баннеры", "350"},
+            {"banner_ocean", "Баннер: океан", "Баннеры", "350"},
+            {"banner_aurora", "Баннер: северное сияние", "Баннеры", "400"},
     };
 
     private LinearLayout content;
@@ -167,7 +172,7 @@ public class ShopActivity extends BaseFragment {
         bb.setCornerRadius(dp(18));
         bb.setColor(isSelected ? 0xFF616161 : ORANGE);
         button.setBackground(bb);
-        button.setText(isSelected ? "Выбрано" : (isOwned ? "Применить" : "Купить " + price));
+        button.setText(isSelected ? "Снять" : (isOwned ? "Применить" : "Купить " + price));
         button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -191,7 +196,7 @@ public class ShopActivity extends BaseFragment {
             owned.add(id);
             p.edit().putInt("coins", c - price).putStringSet("owned", owned).apply();
         }
-        p.edit().putString("sel_" + category, id).apply();
+        if (id.equals(p.getString("sel_" + category, null))) { p.edit().remove("sel_" + category).apply(); } else { if (id.equals(p.getString("sel_" + category, null))) { p.edit().remove("sel_" + category).apply(); } else { p.edit().putString("sel_" + category, id).apply(); } }
         rebuild(context);
     }
 

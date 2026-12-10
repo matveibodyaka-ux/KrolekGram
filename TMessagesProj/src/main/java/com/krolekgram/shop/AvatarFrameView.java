@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.SweepGradient;
+import android.view.MotionEvent;
 import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -13,7 +14,7 @@ import org.telegram.messenger.ApplicationLoader;
 
 /**
  * Рамка вокруг аватарки в профиле. Берёт выбранную рамку из магазина (категория «Рамки»)
- * и рисует кольцо поверх фото. Не перехватывает нажатия.
+ * и рисует вращающееся кольцо поверх фото. Не перехватывает нажатия.
  */
 public class AvatarFrameView extends View {
 
@@ -43,8 +44,25 @@ public class AvatarFrameView extends View {
         }
     }
 
+    private static int[] colorsFor(String id) {
+        switch (id) {
+            case "frame_gold":
+                return new int[]{0xFFFFE082, 0xFFFFC107, 0xFFFF8F00, 0xFFFFE082, 0xFFFFC107, 0xFFFFE082};
+            case "frame_neon":
+                return new int[]{0xFF00E5FF, 0xFF651FFF, 0xFFFF1744, 0xFF00E5FF};
+            case "frame_rainbow":
+                return new int[]{0xFFFF1744, 0xFFFF9100, 0xFFFFEA00, 0xFF00E676, 0xFF00B0FF, 0xFFD500F9, 0xFFFF1744};
+            case "frame_ice":
+                return new int[]{0xFFE0F7FA, 0xFF4DD0E1, 0xFF0288D1, 0xFFE0F7FA, 0xFF4DD0E1, 0xFFE0F7FA};
+            case "frame_pink":
+                return new int[]{0xFFFF80AB, 0xFFF50057, 0xFFFF80AB, 0xFFF50057, 0xFFFF80AB};
+            default:
+                return new int[]{0xFFFFC107, 0xFFFF6D00, 0xFFE53935, 0xFFFF6D00, 0xFFFFC107};
+        }
+    }
+
     @Override
-    public boolean onTouchEvent(android.view.MotionEvent event) {
+    public boolean onTouchEvent(MotionEvent event) {
         return false;
     }
 
@@ -66,19 +84,7 @@ public class AvatarFrameView extends View {
         paint.setStrokeWidth(sw);
 
         if (!id.equals(shaderFor) || shaderSize != (int) size) {
-            int[] colors;
-            switch (id) {
-                case "frame_gold":
-                    colors = new int[]{0xFFFFE082, 0xFFFFC107, 0xFFFF8F00, 0xFFFFE082, 0xFFFFC107, 0xFFFFE082};
-                    break;
-                case "frame_neon":
-                    colors = new int[]{0xFF00E5FF, 0xFF651FFF, 0xFFFF1744, 0xFF00E5FF};
-                    break;
-                default:
-                    colors = new int[]{0xFFFFC107, 0xFFFF6D00, 0xFFE53935, 0xFFFF6D00, 0xFFFFC107};
-                    break;
-            }
-            paint.setShader(new SweepGradient(w / 2f, h / 2f, colors, null));
+            paint.setShader(new SweepGradient(w / 2f, h / 2f, colorsFor(id), null));
             shaderFor = id;
             shaderSize = (int) size;
         }
