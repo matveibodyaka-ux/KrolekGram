@@ -176,6 +176,23 @@ public class BannerHelper {
         canvas.restore();
     }
 
+    private static final java.util.HashMap<String, Bitmap> previews = new java.util.HashMap<>();
+
+    /** Картинка встроенного баннера или цвета для предпросмотра в магазине. */
+    public static Bitmap preview(String id, int size) {
+        String key = id + ":" + size;
+        Bitmap bmp = previews.get(key);
+        if (bmp == null) {
+            try {
+                bmp = render(id, size);
+                previews.put(key, bmp);
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return bmp;
+    }
+
     // ---------- встроенные баннеры и цвета ----------
 
     private static void gradient(Canvas c, Paint p, int s, int[] colors) {

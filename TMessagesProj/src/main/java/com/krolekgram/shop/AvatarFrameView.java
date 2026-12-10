@@ -25,17 +25,27 @@ public class AvatarFrameView extends View {
     private final RectF rect = new RectF();
     private final long start = System.currentTimeMillis();
 
+    private final String fixedId;
     private String shaderFor;
     private int shaderSize;
 
     public AvatarFrameView(Context context) {
+        this(context, null);
+    }
+
+    /** Рамка с заданным id (для предпросмотра в магазине). */
+    public AvatarFrameView(Context context, String fixedId) {
         super(context);
+        this.fixedId = fixedId;
         paint.setStyle(Paint.Style.STROKE);
         setClickable(false);
         setFocusable(false);
     }
 
     private String selected() {
+        if (fixedId != null) {
+            return fixedId;
+        }
         try {
             SharedPreferences p = ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             return p.getString(KEY, "");
