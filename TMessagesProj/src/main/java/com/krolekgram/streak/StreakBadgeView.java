@@ -40,20 +40,21 @@ public class StreakBadgeView extends View {
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
         textPaint.setTextSize(AndroidUtilities.dp(15));
 
-        outer.moveTo(55, 0);
-        outer.cubicTo(60, 30, 100, 50, 100, 85);
-        outer.cubicTo(100, 112, 78, 130, 50, 130);
-        outer.cubicTo(22, 130, 0, 112, 0, 85);
-        outer.cubicTo(0, 60, 18, 45, 30, 28);
-        outer.cubicTo(34, 40, 40, 48, 46, 50);
-        outer.cubicTo(42, 30, 46, 12, 55, 0);
+        outer.moveTo(50, 130);
+        outer.cubicTo(20, 130, 3, 110, 3, 84);
+        outer.cubicTo(3, 62, 14, 50, 22, 36);
+        outer.cubicTo(24, 50, 30, 56, 38, 58);
+        outer.cubicTo(32, 38, 38, 14, 54, 0);
+        outer.cubicTo(56, 22, 70, 34, 80, 48);
+        outer.cubicTo(92, 62, 97, 72, 97, 86);
+        outer.cubicTo(97, 112, 78, 130, 50, 130);
         outer.close();
 
-        inner.moveTo(50, 70);
-        inner.cubicTo(58, 82, 70, 92, 70, 104);
-        inner.cubicTo(70, 115, 61, 122, 50, 122);
-        inner.cubicTo(39, 122, 30, 115, 30, 104);
-        inner.cubicTo(30, 92, 42, 82, 50, 70);
+        inner.moveTo(50, 76);
+        inner.cubicTo(57, 88, 68, 96, 68, 108);
+        inner.cubicTo(68, 119, 60, 126, 50, 126);
+        inner.cubicTo(40, 126, 32, 119, 32, 108);
+        inner.cubicTo(32, 96, 43, 88, 50, 76);
         inner.close();
     }
 
