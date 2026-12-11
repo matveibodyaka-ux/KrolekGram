@@ -1014,7 +1014,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     public void setTitle(CharSequence value, boolean scam, boolean fake, boolean verified, boolean premium, BadgeDTO badge, TLRPC.EmojiStatus emojiStatus, boolean animated) {
-        if (krBadge == null && parentFragment != null) { TLRPC.User krUser = parentFragment.getCurrentUser(); if (krUser != null && !krUser.bot && krUser.id != org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) { krBadge = new com.krolekgram.streak.StreakBadgeView(getContext(), currentAccount, krUser.id); addView(krBadge, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 24, android.view.Gravity.TOP | android.view.Gravity.RIGHT, 0, 6, 10, 0)); } }
+        if (krBadge == null && parentFragment != null) { long krDialog = 0; TLRPC.User krUser = parentFragment.getCurrentUser(); TLRPC.Chat krChat = parentFragment.getCurrentChat(); if (krUser != null) { if (!krUser.bot && krUser.id != org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) { krDialog = krUser.id; } } else if (krChat != null && !org.telegram.messenger.ChatObject.isChannelAndNotMegaGroup(krChat)) { krDialog = -krChat.id; } if (krDialog != 0) { krBadge = new com.krolekgram.streak.StreakBadgeView(getContext(), currentAccount, krDialog); addView(krBadge, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 24, android.view.Gravity.TOP | android.view.Gravity.RIGHT, 0, 6, 10, 0)); } }
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }
