@@ -97,6 +97,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 public class IntroActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
     private final static int ICON_WIDTH_DP = 200, ICON_HEIGHT_DP = 150;
+    private com.krolekgram.logo.LogoVideoView krLogoView;
 
     private final Object pagerHeaderTag = new Object(),
             pagerMessageTag = new Object();
@@ -245,6 +246,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
 
         TextureView textureView = new TextureView(context);
         frameLayout2.addView(textureView, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
+        krLogoView = new com.krolekgram.logo.LogoVideoView(context, 34); frameLayout2.addView(krLogoView, LayoutHelper.createFrame(150, 150, Gravity.CENTER));
         textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
@@ -303,6 +305,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                     return;
                 }
                 float offset = (position * width + positionOffsetPixels - currentViewPagerPage * width) / width;
+                if (krLogoView != null) { krLogoView.setAlpha(Math.max(0f, 1f - (position * width + positionOffsetPixels) / (float) width)); }
                 Intro.setScrollOffset(offset);
             }
 

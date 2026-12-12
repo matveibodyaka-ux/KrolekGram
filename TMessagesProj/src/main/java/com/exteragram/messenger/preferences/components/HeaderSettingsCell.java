@@ -83,6 +83,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         imageView.setImageDrawable(arrow);
         addView(imageView, LayoutHelper.createLinear(72, 72, Gravity.CENTER | Gravity.TOP, 0, 28, 0, 0));
+        imageView.setVisibility(android.view.View.GONE); addView(new com.krolekgram.logo.LogoVideoView(context, 26), LayoutHelper.createLinear(112, 112, Gravity.CENTER | Gravity.TOP, 0, 12, 0, 0));
 
         titleTextView = new TextView(context);
         titleTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
