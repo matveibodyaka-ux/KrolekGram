@@ -16,12 +16,20 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
 
-/** Экран «Мои подарки»: кролики, которые у тебя есть, с редкостью и количеством. */
+/** Экран «Мои подарки»: визуальные подарки-кролики, которые у тебя есть. */
 public class GiftsActivity extends BaseFragment {
 
     private int dp(int v) {
         return AndroidUtilities.dp(v);
+    }
+
+    private GradientDrawable rounded(int color, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radiusDp));
+        return d;
     }
 
     @Override
@@ -44,24 +52,27 @@ public class GiftsActivity extends BaseFragment {
         } catch (Throwable ignored) {
         }
 
+        int textColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
+        int dimColor = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText);
+
         FrameLayout root = new FrameLayout(context);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF08080C, 0xFF140B04}));
+        root.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
         fragmentView = root;
 
         ScrollView scroll = new ScrollView(context);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(14), ActionBar.getCurrentActionBarHeight() + dp(8), dp(14), dp(28));
+        content.setPadding(dp(12), ActionBar.getCurrentActionBarHeight() + dp(8), dp(12), dp(28));
         scroll.addView(content, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView total = new TextView(context);
-        total.setText("Всего подарков: " + GiftCatalog.total());
-        total.setTextSize(16);
+        total.setText("Визуальные подарки: " + GiftCatalog.total());
+        total.setTextSize(15);
         total.setTypeface(Typeface.DEFAULT_BOLD);
-        total.setTextColor(0xFFFFFFFF);
-        total.setPadding(dp(4), 0, 0, dp(10));
+        total.setTextColor(textColor);
+        total.setPadding(dp(6), 0, 0, dp(8));
         content.addView(total);
 
         LinearLayout row = null;
@@ -71,88 +82,73 @@ public class GiftsActivity extends BaseFragment {
             if (n <= 0) {
                 continue;
             }
-            if (index % 2 == 0) {
+            if (index % 3 == 0) {
                 row = new LinearLayout(context);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 content.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
-            row.addView(makeCard(context, g, n), lp);
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            row.addView(makeCard(context, g, n, textColor, dimColor), lp);
             index++;
         }
-        if (index % 2 == 1 && row != null) {
-            View filler = new View(context);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
-            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
-            row.addView(filler, lp);
+        if (row != null && index % 3 != 0) {
+            for (int i = index % 3; i < 3; i++) {
+                View filler = new View(context);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
+                lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                row.addView(filler, lp);
+            }
         }
         if (index == 0) {
             TextView empty = new TextView(context);
             empty.setText("Пока пусто. Подарки можно купить в магазине, вкладка «Подарки».");
             empty.setTextSize(15);
-            empty.setTextColor(0xFFB0B0B8);
-            empty.setPadding(dp(4), dp(20), dp(4), 0);
+            empty.setTextColor(dimColor);
+            empty.setPadding(dp(6), dp(16), dp(6), 0);
             content.addView(empty);
         }
         return fragmentView;
     }
 
-    private View makeCard(Context context, GiftCatalog.Gift g, int count) {
+    private View makeCard(Context context, GiftCatalog.Gift g, int count, int textColor, int dimColor) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(10), dp(10), dp(10), dp(12));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF17171D);
-        bg.setCornerRadius(dp(20));
-        bg.setStroke(dp(2), g.rarityColor);
-        card.setBackground(bg);
+        card.setPadding(dp(8), dp(8), dp(8), dp(10));
+        card.setBackground(rounded(Theme.getColor(Theme.key_windowBackgroundWhite), 16));
 
-        FrameLayout preview = new FrameLayout(context);
-        GradientDrawable pbg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{(g.rarityColor & 0x00FFFFFF) | 0x44000000, 0xFF14141A});
-        pbg.setCornerRadius(dp(14));
-        preview.setBackground(pbg);
-        ImageView iv = new ImageView(context);
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setPadding(dp(6), dp(6), dp(6), dp(6));
-        int res = GiftCatalog.drawableOf(g);
-        if (res != 0) {
-            iv.setImageResource(res);
-        }
-        preview.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        TextView badge = new TextView(context);
-        badge.setText(g.rarity);
-        badge.setTextSize(10);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setTextColor(0xFFFFFFFF);
-        badge.setPadding(dp(8), dp(3), dp(8), dp(3));
-        GradientDrawable bb = new GradientDrawable();
-        bb.setColor(g.rarityColor);
-        bb.setCornerRadius(dp(10));
-        badge.setBackground(bb);
-        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT);
-        blp.setMargins(dp(6), dp(6), 0, 0);
-        preview.addView(badge, blp);
-
+        FrameLayout top = new FrameLayout(context);
+        TextView rarity = new TextView(context);
+        rarity.setText(g.rarity);
+        rarity.setTextSize(10);
+        rarity.setTypeface(Typeface.DEFAULT_BOLD);
+        rarity.setTextColor(g.rarityColor);
+        rarity.setPadding(dp(6), dp(2), dp(6), dp(2));
+        rarity.setBackground(rounded((g.rarityColor & 0x00FFFFFF) | 0x33000000, 8));
+        top.addView(rarity, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL));
         TextView cnt = new TextView(context);
         cnt.setText("×" + count);
-        cnt.setTextSize(13);
+        cnt.setTextSize(11);
         cnt.setTypeface(Typeface.DEFAULT_BOLD);
-        cnt.setTextColor(0xFFFFFFFF);
-        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.RIGHT);
-        clp.setMargins(0, 0, dp(8), dp(6));
-        preview.addView(cnt, clp);
+        cnt.setTextColor(dimColor);
+        top.addView(cnt, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+        card.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(20)));
 
-        card.addView(preview, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(130)));
+        ImageView iv = new ImageView(context);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setImageResource(g.res);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(92));
+        ilp.topMargin = dp(4);
+        card.addView(iv, ilp);
 
         TextView name = new TextView(context);
         name.setText(g.name);
-        name.setTextSize(14);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextColor(0xFFFFFFFF);
-        name.setPadding(dp(2), dp(10), dp(2), 0);
+        name.setTextSize(12);
+        name.setTextColor(textColor);
+        name.setGravity(Gravity.CENTER);
+        name.setMinLines(2);
+        name.setMaxLines(2);
+        name.setPadding(0, dp(4), 0, 0);
         card.addView(name);
         return card;
     }

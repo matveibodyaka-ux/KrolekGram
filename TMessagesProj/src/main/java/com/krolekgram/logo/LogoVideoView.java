@@ -39,7 +39,7 @@ public class LogoVideoView extends TextureView implements TextureView.SurfaceTex
     private void start(SurfaceTexture texture) {
         release();
         try {
-            int res = getResources().getIdentifier("krolek_logo", "raw", getContext().getPackageName());
+            int res = org.telegram.messenger.R.raw.krolek_logo;
             if (res == 0) {
                 return;
             }

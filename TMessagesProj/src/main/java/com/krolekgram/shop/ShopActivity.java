@@ -33,13 +33,14 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
 
 import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Магазин кастомизаций KrolekGram (бета). Монеты и покупки хранятся только на телефоне.
- * Реальная оплата (DonationAlerts) и серверная проверка промокодов будут позже.
+ * Магазин KrolekGram (бета): подарки-кролики, рамки, цвета профиля и баннеры.
+ * Монеты и покупки хранятся только на телефоне. Оплата рублями и серверная проверка промокодов будут позже.
  */
 public class ShopActivity extends BaseFragment {
 
@@ -49,11 +50,10 @@ public class ShopActivity extends BaseFragment {
     private static final int DAILY_BONUS = 20;
     private static final String PROMO_CODE = "UZiALer-34";
     private static final int ORANGE = 0xFFFF8F00;
-    private static final int ORANGE_DARK = 0xFFE65100;
-    private static final int CARD = 0xFF17171D;
-    private static final int TEXT_DIM = 0xFFB0B0B8;
+    private static final int ORANGE_SOFT = 0x26FF8F00;
 
-    private static final String[] CATEGORIES = {"Рамки", "Цвет профиля", "Баннеры", "Подарки"};
+    private static final String GIFTS = "Подарки";
+    private static final String[] CATEGORIES = {GIFTS, "Рамки", "Цвет профиля", "Баннеры"};
 
     // id, название, категория, цена в монетах
     private static final String[][] ITEMS = {
@@ -79,9 +79,39 @@ public class ShopActivity extends BaseFragment {
     private LinearLayout chipsRow;
     private LinearLayout grid;
     private TextView balanceView;
-    private String category = CATEGORIES[0];
+    private TextView myGiftsCount;
+    private String category = GIFTS;
     private ValueAnimator coinAnimator;
     private ObjectAnimator headerAnimator;
+
+    // ---------- цвета темы ----------
+
+    private int bgColor() {
+        return Theme.getColor(Theme.key_windowBackgroundGray);
+    }
+
+    private int cardColor() {
+        return Theme.getColor(Theme.key_windowBackgroundWhite);
+    }
+
+    private int textColor() {
+        return Theme.getColor(Theme.key_windowBackgroundWhiteBlackText);
+    }
+
+    private int dimColor() {
+        return Theme.getColor(Theme.key_windowBackgroundWhiteGrayText);
+    }
+
+    private int dp(int v) {
+        return AndroidUtilities.dp(v);
+    }
+
+    private GradientDrawable rounded(int color, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radiusDp));
+        return d;
+    }
 
     // ---------- данные ----------
 
@@ -119,10 +149,6 @@ public class ShopActivity extends BaseFragment {
         return base;
     }
 
-    private int dp(int v) {
-        return AndroidUtilities.dp(v);
-    }
-
     /** Выбранный товар в категории (или null) — для других частей приложения. */
     public static String getSelected(String category) {
         return ApplicationLoader.applicationContext
@@ -147,9 +173,7 @@ public class ShopActivity extends BaseFragment {
         });
 
         FrameLayout root = new FrameLayout(context);
-        GradientDrawable rootBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF08080C, 0xFF140B04});
-        root.setBackground(rootBg);
+        root.setBackgroundColor(bgColor());
         fragmentView = root;
         try {
             org.telegram.tgnet.TLRPC.User krUser = org.telegram.messenger.UserConfig.getInstance(currentAccount).getCurrentUser();
@@ -161,7 +185,7 @@ public class ShopActivity extends BaseFragment {
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(14), ActionBar.getCurrentActionBarHeight() + dp(4), dp(14), dp(28));
+        content.setPadding(dp(12), ActionBar.getCurrentActionBarHeight() + dp(4), dp(12), dp(28));
         scroll.addView(content, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -169,95 +193,89 @@ public class ShopActivity extends BaseFragment {
         ImageView header = new ImageView(context);
         header.setImageResource(R.drawable.krolek_shop);
         header.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(170), dp(170));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(120), dp(120));
         hlp.gravity = Gravity.CENTER_HORIZONTAL;
         content.addView(header, hlp);
         headerAnimator = ObjectAnimator.ofPropertyValuesHolder(header,
-                PropertyValuesHolder.ofFloat("rotation", -3.5f, 3.5f),
-                PropertyValuesHolder.ofFloat("scaleX", 1f, 1.06f),
-                PropertyValuesHolder.ofFloat("scaleY", 1f, 1.06f));
+                PropertyValuesHolder.ofFloat("rotation", -3f, 3f),
+                PropertyValuesHolder.ofFloat("scaleX", 1f, 1.05f),
+                PropertyValuesHolder.ofFloat("scaleY", 1f, 1.05f));
         headerAnimator.setDuration(1400);
         headerAnimator.setRepeatMode(ValueAnimator.REVERSE);
         headerAnimator.setRepeatCount(ValueAnimator.INFINITE);
         headerAnimator.start();
 
         // баланс
-        LinearLayout pill = new LinearLayout(context);
-        pill.setOrientation(LinearLayout.HORIZONTAL);
-        pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(18), dp(10), dp(22), dp(10));
-        GradientDrawable pillBg = new GradientDrawable();
-        pillBg.setColor(0xFF1E1A14);
-        pillBg.setCornerRadius(dp(30));
-        pillBg.setStroke(dp(1), 0x88FF8F00);
-        pill.setBackground(pillBg);
-        pill.addView(new CoinView(context), new LinearLayout.LayoutParams(dp(30), dp(30)));
+        LinearLayout balance = new LinearLayout(context);
+        balance.setOrientation(LinearLayout.HORIZONTAL);
+        balance.setGravity(Gravity.CENTER);
+        balance.addView(new CoinView(context), new LinearLayout.LayoutParams(dp(22), dp(22)));
         balanceView = new TextView(context);
         balanceView.setText(String.valueOf(coins()));
-        balanceView.setTextSize(24);
+        balanceView.setTextSize(22);
         balanceView.setTypeface(Typeface.DEFAULT_BOLD);
-        balanceView.setTextColor(0xFFFFFFFF);
+        balanceView.setTextColor(textColor());
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        blp.leftMargin = dp(10);
-        pill.addView(balanceView, blp);
+        blp.leftMargin = dp(8);
+        balance.addView(balanceView, blp);
         TextView coinsLabel = new TextView(context);
         coinsLabel.setText("монет");
-        coinsLabel.setTextSize(14);
-        coinsLabel.setTextColor(TEXT_DIM);
+        coinsLabel.setTextSize(15);
+        coinsLabel.setTextColor(dimColor());
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        llp.leftMargin = dp(8);
-        pill.addView(coinsLabel, llp);
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        plp.gravity = Gravity.CENTER_HORIZONTAL;
-        plp.topMargin = dp(4);
-        content.addView(pill, plp);
+        llp.leftMargin = dp(6);
+        balance.addView(coinsLabel, llp);
+        content.addView(balance, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView beta = new TextView(context);
-        beta.setText("Бета-версия: монеты ненастоящие");
-        beta.setTextSize(12);
-        beta.setTextColor(0xFF7C7C86);
-        beta.setGravity(Gravity.CENTER);
-        beta.setPadding(0, dp(6), 0, dp(10));
-        content.addView(beta);
+        TextView caption = new TextView(context);
+        caption.setText("Максимум 100 монет, +20 каждый день. Передавать монеты пока нельзя.");
+        caption.setTextSize(12);
+        caption.setTextColor(dimColor());
+        caption.setGravity(Gravity.CENTER);
+        caption.setPadding(dp(8), dp(4), dp(8), dp(12));
+        content.addView(caption);
 
-        TextView myGifts = new TextView(context);
-        myGifts.setText("Мои подарки: " + GiftCatalog.total() + "  ›");
-        myGifts.setTextSize(14);
-        myGifts.setTypeface(Typeface.DEFAULT_BOLD);
-        myGifts.setTextColor(0xFFFFFFFF);
-        myGifts.setGravity(Gravity.CENTER);
-        myGifts.setPadding(dp(18), dp(9), dp(18), dp(9));
-        GradientDrawable mgBg = new GradientDrawable();
-        mgBg.setColor(0xFF1E1E26);
-        mgBg.setCornerRadius(dp(22));
-        myGifts.setBackground(mgBg);
-        myGifts.setOnClickListener(new View.OnClickListener() {
+        // мои подарки
+        LinearLayout mine = new LinearLayout(context);
+        mine.setOrientation(LinearLayout.HORIZONTAL);
+        mine.setGravity(Gravity.CENTER_VERTICAL);
+        mine.setPadding(dp(16), dp(14), dp(16), dp(14));
+        mine.setBackground(rounded(cardColor(), 14));
+        TextView mineTitle = new TextView(context);
+        mineTitle.setText("Мои подарки");
+        mineTitle.setTextSize(16);
+        mineTitle.setTextColor(textColor());
+        mine.addView(mineTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        myGiftsCount = new TextView(context);
+        myGiftsCount.setText(GiftCatalog.total() + "  ›");
+        myGiftsCount.setTextSize(16);
+        myGiftsCount.setTextColor(dimColor());
+        mine.addView(myGiftsCount);
+        mine.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 ShopSounds.play(ShopSounds.TAP);
                 presentFragment(new GiftsActivity());
             }
         });
-        LinearLayout.LayoutParams mglp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        mglp.gravity = Gravity.CENTER_HORIZONTAL;
-        mglp.bottomMargin = dp(10);
-        content.addView(myGifts, mglp);
+        LinearLayout.LayoutParams minelp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        minelp.bottomMargin = dp(12);
+        content.addView(mine, minelp);
 
         // категории
         HorizontalScrollView chipsScroll = new HorizontalScrollView(context);
         chipsScroll.setHorizontalScrollBarEnabled(false);
         chipsRow = new LinearLayout(context);
         chipsRow.setOrientation(LinearLayout.HORIZONTAL);
-        chipsRow.setPadding(0, dp(4), 0, dp(10));
         chipsScroll.addView(chipsRow);
         content.addView(chipsScroll);
 
         // сетка товаров
         grid = new LinearLayout(context);
         grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setPadding(0, dp(10), 0, 0);
         content.addView(grid);
 
-        // промокод
         content.addView(makePromoRow(context));
 
         rebuildChips(context);
@@ -286,12 +304,9 @@ public class ShopActivity extends BaseFragment {
             chip.setText(name);
             chip.setTextSize(14);
             chip.setTypeface(Typeface.DEFAULT_BOLD);
-            chip.setTextColor(selected ? 0xFFFFFFFF : TEXT_DIM);
-            chip.setPadding(dp(18), dp(9), dp(18), dp(9));
-            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                    selected ? new int[]{ORANGE, ORANGE_DARK} : new int[]{0xFF1E1E26, 0xFF1E1E26});
-            bg.setCornerRadius(dp(22));
-            chip.setBackground(bg);
+            chip.setTextColor(selected ? ORANGE : dimColor());
+            chip.setPadding(dp(16), dp(8), dp(16), dp(8));
+            chip.setBackground(rounded(selected ? ORANGE_SOFT : cardColor(), 18));
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -311,42 +326,199 @@ public class ShopActivity extends BaseFragment {
 
     // ---------- сетка ----------
 
-    private void buildGrid(Context context) {
-        grid.removeAllViews();
-        if ("Подарки".equals(category)) {
-            buildGiftGrid(context);
-            return;
-        }
-        Set<String> owned = owned();
-        LinearLayout row = null;
-        int index = 0;
-        for (String[] item : ITEMS) {
-            if (!item[2].equals(category)) {
-                continue;
-            }
-            if (index % 2 == 0) {
-                row = new LinearLayout(context);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                grid.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            }
-            View card = makeCard(context, item, owned);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
-            row.addView(card, lp);
-            card.setAlpha(0f);
-            card.setTranslationY(dp(16));
-            card.animate().alpha(1f).translationY(0f).setStartDelay(35L * index).setDuration(280).start();
-            index++;
-        }
-        if (index % 2 == 1 && row != null) {
+    private LinearLayout newRow(Context context) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        grid.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    private void addCell(Context context, LinearLayout row, View card, int index) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+        row.addView(card, lp);
+        card.setAlpha(0f);
+        card.setTranslationY(dp(12));
+        card.animate().alpha(1f).translationY(0f).setStartDelay(30L * index).setDuration(240).start();
+    }
+
+    private void fillRow(Context context, LinearLayout row, int cols, int count) {
+        for (int i = count; i < cols; i++) {
             View filler = new View(context);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
-            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
             row.addView(filler, lp);
         }
     }
 
-    private View makeCard(final Context context, final String[] item, Set<String> owned) {
+    private void buildGrid(Context context) {
+        grid.removeAllViews();
+        myGiftsCount.setText(GiftCatalog.total() + "  ›");
+        boolean gifts = GIFTS.equals(category);
+        int cols = gifts ? 3 : 2;
+        LinearLayout row = null;
+        int index = 0;
+        if (gifts) {
+            for (GiftCatalog.Gift g : GiftCatalog.ALL) {
+                if (index % cols == 0) {
+                    row = newRow(context);
+                }
+                addCell(context, row, makeGiftCard(context, g), index);
+                index++;
+            }
+        } else {
+            Set<String> owned = owned();
+            for (String[] item : ITEMS) {
+                if (!item[2].equals(category)) {
+                    continue;
+                }
+                if (index % cols == 0) {
+                    row = newRow(context);
+                }
+                addCell(context, row, makeItemCard(context, item, owned), index);
+                index++;
+            }
+        }
+        if (row != null && index % cols != 0) {
+            fillRow(context, row, cols, index % cols);
+        }
+    }
+
+    // ---------- карточка подарка ----------
+
+    private View makeGiftCard(final Context context, final GiftCatalog.Gift g) {
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(8), dp(8), dp(8), dp(10));
+        card.setBackground(rounded(cardColor(), 16));
+
+        FrameLayout top = new FrameLayout(context);
+        TextView rarity = new TextView(context);
+        rarity.setText(g.rarity);
+        rarity.setTextSize(10);
+        rarity.setTypeface(Typeface.DEFAULT_BOLD);
+        rarity.setTextColor(g.rarityColor);
+        rarity.setPadding(dp(6), dp(2), dp(6), dp(2));
+        rarity.setBackground(rounded((g.rarityColor & 0x00FFFFFF) | 0x33000000, 8));
+        top.addView(rarity, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        int have = GiftCatalog.count(g.id);
+        if (have > 0) {
+            TextView cnt = new TextView(context);
+            cnt.setText("×" + have);
+            cnt.setTextSize(11);
+            cnt.setTypeface(Typeface.DEFAULT_BOLD);
+            cnt.setTextColor(dimColor());
+            top.addView(cnt, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+        }
+        card.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(20)));
+
+        ImageView iv = new ImageView(context);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setImageResource(g.res);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(92));
+        ilp.topMargin = dp(4);
+        card.addView(iv, ilp);
+
+        TextView name = new TextView(context);
+        name.setText(g.name);
+        name.setTextSize(12);
+        name.setTextColor(textColor());
+        name.setGravity(Gravity.CENTER);
+        name.setMinLines(2);
+        name.setMaxLines(2);
+        name.setPadding(0, dp(4), 0, dp(6));
+        card.addView(name);
+
+        final boolean coinsOk = g.buyableWithCoins();
+        View pill = coinsOk ? pricePill(context, String.valueOf(priceOf(g.coinPrice)), true)
+                : textPill(context, "от " + g.rubPrice + " ₽", false);
+        card.addView(pill, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(30)));
+
+        View.OnClickListener click = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tapGift(context, g);
+            }
+        };
+        card.setOnClickListener(click);
+        pill.setOnClickListener(click);
+        return card;
+    }
+
+    private View pricePill(Context context, String price, boolean accent) {
+        LinearLayout pill = new LinearLayout(context);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER);
+        pill.setBackground(rounded(accent ? ORANGE_SOFT : 0x22888888, 15));
+        pill.addView(new CoinView(context), new LinearLayout.LayoutParams(dp(14), dp(14)));
+        TextView t = new TextView(context);
+        t.setText(price);
+        t.setTextSize(13);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(accent ? ORANGE : dimColor());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = dp(5);
+        pill.addView(t, lp);
+        return pill;
+    }
+
+    private View textPill(Context context, String text, boolean accent) {
+        TextView t = new TextView(context);
+        t.setText(text);
+        t.setTextSize(13);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setGravity(Gravity.CENTER);
+        t.setTextColor(accent ? ORANGE : dimColor());
+        t.setBackground(rounded(accent ? ORANGE_SOFT : 0x22888888, 15));
+        return t;
+    }
+
+    private void tapGift(final Context context, final GiftCatalog.Gift g) {
+        if (!g.buyableWithCoins()) {
+            ShopSounds.play(ShopSounds.ERROR);
+            Toast.makeText(context, "Этот подарок будет за рубли, оплату подключим позже", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final int price = priceOf(g.coinPrice);
+        if (coins() < price) {
+            ShopSounds.play(ShopSounds.ERROR);
+            Toast.makeText(context, "Не хватает монет", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        confirm(context, g.name, price, new Runnable() {
+            @Override
+            public void run() {
+                int c = coins();
+                prefs().edit().putInt("coins", c - price).apply();
+                GiftCatalog.add(g.id, 1);
+                animateCoins(c, c - price);
+                ShopSounds.play(ShopSounds.BUY);
+                buildGrid(context);
+            }
+        });
+    }
+
+    private void confirm(Context context, String title, int price, final Runnable onYes) {
+        if (getParentActivity() == null) {
+            onYes.run();
+            return;
+        }
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                .setTitle(title)
+                .setMessage("Купить за " + price + " монет?")
+                .setPositiveButton("Купить", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        onYes.run();
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    // ---------- карточка рамки, цвета, баннера ----------
+
+    private View makeItemCard(final Context context, final String[] item, Set<String> owned) {
         final String id = item[0];
         final String itemCategory = item[2];
         final int base = Integer.parseInt(item[3]);
@@ -356,100 +528,58 @@ public class ShopActivity extends BaseFragment {
 
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(10), dp(10), dp(10), dp(12));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(CARD);
-        bg.setCornerRadius(dp(20));
-        bg.setStroke(isSelected ? dp(2) : dp(1), isSelected ? ORANGE : 0x22FFFFFF);
-        card.setBackground(bg);
+        card.setPadding(dp(8), dp(8), dp(8), dp(10));
+        card.setBackground(rounded(cardColor(), 16));
 
-        card.addView(makePreview(context, id, itemCategory), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(116)));
+        card.addView(makePreview(context, id, itemCategory), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(104)));
 
         TextView name = new TextView(context);
         name.setText(item[1]);
-        name.setTextSize(14);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextColor(0xFFFFFFFF);
-        name.setMaxLines(2);
+        name.setTextSize(13);
+        name.setTextColor(textColor());
+        name.setGravity(Gravity.CENTER);
         name.setMinLines(2);
-        name.setPadding(dp(2), dp(10), dp(2), dp(6));
+        name.setMaxLines(2);
+        name.setPadding(0, dp(8), 0, dp(6));
         card.addView(name);
 
-        LinearLayout priceRow = new LinearLayout(context);
-        priceRow.setOrientation(LinearLayout.HORIZONTAL);
-        priceRow.setGravity(Gravity.CENTER_VERTICAL);
-        priceRow.setPadding(dp(2), 0, dp(2), dp(8));
-        if (isOwned) {
-            TextView have = new TextView(context);
-            have.setText("Куплено");
-            have.setTextSize(13);
-            have.setTextColor(0xFF66BB6A);
-            have.setTypeface(Typeface.DEFAULT_BOLD);
-            priceRow.addView(have);
+        View pill;
+        if (!isOwned) {
+            pill = pricePill(context, String.valueOf(price), true);
+        } else if (isSelected) {
+            pill = textPill(context, "Снять", false);
         } else {
-            priceRow.addView(new CoinView(context), new LinearLayout.LayoutParams(dp(16), dp(16)));
-            TextView pv = new TextView(context);
-            pv.setText(String.valueOf(price));
-            pv.setTextSize(14);
-            pv.setTypeface(Typeface.DEFAULT_BOLD);
-            pv.setTextColor(0xFFFFD54F);
-            LinearLayout.LayoutParams pvlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            pvlp.leftMargin = dp(6);
-            priceRow.addView(pv, pvlp);
-            if (promoActive() && base > 0) {
-                TextView off = new TextView(context);
-                off.setText("−30%");
-                off.setTextSize(11);
-                off.setTextColor(ORANGE);
-                off.setTypeface(Typeface.DEFAULT_BOLD);
-                LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                olp.leftMargin = dp(6);
-                priceRow.addView(off, olp);
-            }
+            pill = textPill(context, "Надеть", true);
         }
-        card.addView(priceRow);
+        card.addView(pill, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(30)));
 
-        TextView button = new TextView(context);
-        button.setTextSize(14);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(8), dp(10), dp(8), dp(10));
-        GradientDrawable bb = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                isSelected ? new int[]{0xFF3A3A44, 0xFF3A3A44} : new int[]{ORANGE, ORANGE_DARK});
-        bb.setCornerRadius(dp(22));
-        button.setBackground(bb);
-        button.setTextColor(0xFFFFFFFF);
-        button.setText(isSelected ? "Снять" : (isOwned ? "Надеть" : "Купить"));
-        button.setOnClickListener(new View.OnClickListener() {
+        View.OnClickListener click = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                onButton(context, id, itemCategory, base);
+                tapItem(context, id, itemCategory, base);
             }
-        });
-        card.addView(button, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        };
+        card.setOnClickListener(click);
+        pill.setOnClickListener(click);
         return card;
     }
 
     private View makePreview(Context context, String id, String itemCategory) {
         FrameLayout f = new FrameLayout(context);
         if ("Рамки".equals(itemCategory)) {
-            GradientDrawable pbg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xFF22222C, 0xFF14141A});
-            pbg.setCornerRadius(dp(14));
-            f.setBackground(pbg);
-
+            f.setBackground(rounded(0x22888888, 12));
             TextView avatar = new TextView(context);
             avatar.setText("К");
-            avatar.setTextSize(26);
+            avatar.setTextSize(24);
             avatar.setTypeface(Typeface.DEFAULT_BOLD);
             avatar.setTextColor(0xFFFFFFFF);
             avatar.setGravity(Gravity.CENTER);
-            GradientDrawable abg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xFF6A6A82, 0xFF34344A});
+            GradientDrawable abg = new GradientDrawable();
             abg.setShape(GradientDrawable.OVAL);
+            abg.setColor(0xFF6A6A82);
             avatar.setBackground(abg);
-            f.addView(avatar, new FrameLayout.LayoutParams(dp(62), dp(62), Gravity.CENTER));
-            f.addView(new AvatarFrameView(context, id), new FrameLayout.LayoutParams(dp(74), dp(74), Gravity.CENTER));
+            f.addView(avatar, new FrameLayout.LayoutParams(dp(58), dp(58), Gravity.CENTER));
+            f.addView(new AvatarFrameView(context, id), new FrameLayout.LayoutParams(dp(68), dp(68), Gravity.CENTER));
         } else {
             ImageView iv = new ImageView(context);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -457,7 +587,7 @@ public class ShopActivity extends BaseFragment {
             if (bmp != null) {
                 iv.setImageBitmap(bmp);
             }
-            final int radius = dp(14);
+            final int radius = dp(12);
             iv.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
@@ -470,189 +600,44 @@ public class ShopActivity extends BaseFragment {
         return f;
     }
 
-    // ---------- подарки ----------
-
-    private void buildGiftGrid(Context context) {
-        LinearLayout row = null;
-        int index = 0;
-        for (GiftCatalog.Gift g : GiftCatalog.ALL) {
-            if (index % 2 == 0) {
-                row = new LinearLayout(context);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                grid.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            }
-            View card = makeGiftCard(context, g);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
-            row.addView(card, lp);
-            card.setAlpha(0f);
-            card.setTranslationY(dp(16));
-            card.animate().alpha(1f).translationY(0f).setStartDelay(35L * index).setDuration(280).start();
-            index++;
-        }
-        if (index % 2 == 1 && row != null) {
-            View filler = new View(context);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
-            lp.setMargins(dp(5), dp(5), dp(5), dp(5));
-            row.addView(filler, lp);
-        }
-    }
-
-    private View makeGiftCard(final Context context, final GiftCatalog.Gift g) {
-        LinearLayout card = new LinearLayout(context);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(10), dp(10), dp(10), dp(12));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(CARD);
-        bg.setCornerRadius(dp(20));
-        bg.setStroke(dp(2), g.rarityColor);
-        card.setBackground(bg);
-
-        FrameLayout preview = new FrameLayout(context);
-        GradientDrawable pbg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{(g.rarityColor & 0x00FFFFFF) | 0x44000000, 0xFF14141A});
-        pbg.setCornerRadius(dp(14));
-        preview.setBackground(pbg);
-        ImageView iv = new ImageView(context);
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setPadding(dp(6), dp(6), dp(6), dp(6));
-        int res = GiftCatalog.drawableOf(g);
-        if (res != 0) {
-            iv.setImageResource(res);
-        }
-        preview.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        TextView badge = new TextView(context);
-        badge.setText(g.rarity);
-        badge.setTextSize(10);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setTextColor(0xFFFFFFFF);
-        badge.setPadding(dp(8), dp(3), dp(8), dp(3));
-        GradientDrawable bb = new GradientDrawable();
-        bb.setColor(g.rarityColor);
-        bb.setCornerRadius(dp(10));
-        badge.setBackground(bb);
-        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT);
-        blp.setMargins(dp(6), dp(6), 0, 0);
-        preview.addView(badge, blp);
-
-        int have = GiftCatalog.count(g.id);
-        if (have > 0) {
-            TextView cnt = new TextView(context);
-            cnt.setText("×" + have);
-            cnt.setTextSize(13);
-            cnt.setTypeface(Typeface.DEFAULT_BOLD);
-            cnt.setTextColor(0xFFFFFFFF);
-            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.RIGHT);
-            clp.setMargins(0, 0, dp(8), dp(6));
-            preview.addView(cnt, clp);
-        }
-        card.addView(preview, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(130)));
-
-        TextView name = new TextView(context);
-        name.setText(g.name);
-        name.setTextSize(14);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextColor(0xFFFFFFFF);
-        name.setMaxLines(2);
-        name.setMinLines(2);
-        name.setPadding(dp(2), dp(10), dp(2), dp(6));
-        card.addView(name);
-
-        LinearLayout priceRow = new LinearLayout(context);
-        priceRow.setOrientation(LinearLayout.HORIZONTAL);
-        priceRow.setGravity(Gravity.CENTER_VERTICAL);
-        priceRow.setPadding(dp(2), 0, dp(2), dp(8));
-        final boolean coinsOk = g.buyableWithCoins();
-        if (coinsOk) {
-            priceRow.addView(new CoinView(context), new LinearLayout.LayoutParams(dp(16), dp(16)));
-            TextView pv = new TextView(context);
-            pv.setText(g.coinPrice + " или " + g.rubPrice + " ₽");
-            pv.setTextSize(13);
-            pv.setTypeface(Typeface.DEFAULT_BOLD);
-            pv.setTextColor(0xFFFFD54F);
-            LinearLayout.LayoutParams pvlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            pvlp.leftMargin = dp(6);
-            priceRow.addView(pv, pvlp);
-        } else {
-            TextView pv = new TextView(context);
-            pv.setText("от " + g.rubPrice + " ₽");
-            pv.setTextSize(13);
-            pv.setTypeface(Typeface.DEFAULT_BOLD);
-            pv.setTextColor(0xFFFFD54F);
-            priceRow.addView(pv);
-        }
-        card.addView(priceRow);
-
-        TextView button = new TextView(context);
-        button.setTextSize(14);
-        button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(8), dp(10), dp(8), dp(10));
-        button.setTextColor(0xFFFFFFFF);
-        GradientDrawable btnBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                coinsOk ? new int[]{ORANGE, ORANGE_DARK} : new int[]{0xFF3A3A44, 0xFF3A3A44});
-        btnBg.setCornerRadius(dp(22));
-        button.setBackground(btnBg);
-        button.setText(coinsOk ? "Купить за монеты" : "Скоро за ₽");
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                buyGift(context, g);
-            }
-        });
-        card.addView(button, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return card;
-    }
-
-    private void buyGift(Context context, GiftCatalog.Gift g) {
-        if (!g.buyableWithCoins()) {
-            ShopSounds.play(ShopSounds.ERROR);
-            Toast.makeText(context, "Этот подарок будет за рубли, оплату подключим позже", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        int price = priceOf(g.coinPrice);
-        int c = coins();
-        if (c < price) {
-            ShopSounds.play(ShopSounds.ERROR);
-            Toast.makeText(context, "Не хватает монет", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        prefs().edit().putInt("coins", c - price).apply();
-        GiftCatalog.add(g.id, 1);
-        animateCoins(c, c - price);
-        ShopSounds.play(ShopSounds.BUY);
-        buildGrid(context);
-    }
-
-    // ---------- покупка и выбор ----------
-
-    private void onButton(Context context, String id, String itemCategory, int base) {
-        SharedPreferences p = prefs();
-        Set<String> owned = owned();
+    private void tapItem(final Context context, final String id, final String itemCategory, final int base) {
+        final SharedPreferences p = prefs();
+        final Set<String> owned = owned();
         boolean isOwned = base == 0 || owned.contains(id);
 
         if (!isOwned) {
-            int price = priceOf(base);
-            int c = coins();
-            if (c < price) {
+            final int price = priceOf(base);
+            if (coins() < price) {
                 ShopSounds.play(ShopSounds.ERROR);
                 Toast.makeText(context, "Не хватает монет", Toast.LENGTH_SHORT).show();
                 return;
             }
-            owned.add(id);
-            p.edit().putInt("coins", c - price).putStringSet("owned", owned)
-                    .putString("sel_" + itemCategory, id).apply();
-            animateCoins(c, c - price);
-            ShopSounds.play(ShopSounds.BUY);
-        } else {
-            if (id.equals(p.getString("sel_" + itemCategory, null))) {
-                p.edit().remove("sel_" + itemCategory).apply();
-            } else {
-                p.edit().putString("sel_" + itemCategory, id).apply();
+            String title = "Покупка";
+            for (String[] it : ITEMS) {
+                if (it[0].equals(id)) {
+                    title = it[1];
+                }
             }
-            ShopSounds.play(ShopSounds.EQUIP);
+            confirm(context, title, price, new Runnable() {
+                @Override
+                public void run() {
+                    int c = coins();
+                    owned.add(id);
+                    p.edit().putInt("coins", c - price).putStringSet("owned", owned)
+                            .putString("sel_" + itemCategory, id).apply();
+                    animateCoins(c, c - price);
+                    ShopSounds.play(ShopSounds.BUY);
+                    buildGrid(context);
+                }
+            });
+            return;
         }
+        if (id.equals(p.getString("sel_" + itemCategory, null))) {
+            p.edit().remove("sel_" + itemCategory).apply();
+        } else {
+            p.edit().putString("sel_" + itemCategory, id).apply();
+        }
+        ShopSounds.play(ShopSounds.EQUIP);
         buildGrid(context);
     }
 
@@ -661,7 +646,7 @@ public class ShopActivity extends BaseFragment {
             coinAnimator.cancel();
         }
         coinAnimator = ValueAnimator.ofInt(from, to);
-        coinAnimator.setDuration(650);
+        coinAnimator.setDuration(600);
         coinAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
             public void onAnimationUpdate(ValueAnimator animation) {
@@ -680,43 +665,38 @@ public class ShopActivity extends BaseFragment {
 
         TextView title = new TextView(context);
         title.setText("Промокод");
-        title.setTextSize(16);
+        title.setTextSize(14);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(0xFFFFFFFF);
-        title.setPadding(dp(4), 0, 0, dp(8));
+        title.setTextColor(ORANGE);
+        title.setPadding(dp(6), 0, 0, dp(8));
         box.addView(title);
 
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(4), dp(4), dp(4));
+        row.setBackground(rounded(cardColor(), 14));
 
         final EditText input = new EditText(context);
         input.setHint("Введите код");
-        input.setHintTextColor(0xFF6C6C76);
-        input.setTextColor(0xFFFFFFFF);
+        input.setHintTextColor(dimColor());
+        input.setTextColor(textColor());
         input.setTextSize(15);
         input.setSingleLine(true);
+        input.setBackground(null);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setPadding(dp(16), dp(10), dp(16), dp(10));
-        GradientDrawable ibg = new GradientDrawable();
-        ibg.setColor(0xFF1E1E26);
-        ibg.setCornerRadius(dp(22));
-        input.setBackground(ibg);
+        input.setPadding(dp(12), dp(10), dp(12), dp(10));
         row.addView(input, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView apply = new TextView(context);
         apply.setText("Применить");
         apply.setTextSize(14);
         apply.setTypeface(Typeface.DEFAULT_BOLD);
-        apply.setTextColor(0xFFFFFFFF);
+        apply.setTextColor(ORANGE);
         apply.setGravity(Gravity.CENTER);
-        apply.setPadding(dp(16), dp(11), dp(16), dp(11));
-        GradientDrawable abg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{ORANGE, ORANGE_DARK});
-        abg.setCornerRadius(dp(22));
-        apply.setBackground(abg);
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        alp.leftMargin = dp(8);
-        row.addView(apply, alp);
+        apply.setPadding(dp(14), dp(10), dp(14), dp(10));
+        apply.setBackground(rounded(ORANGE_SOFT, 12));
+        row.addView(apply);
         apply.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -735,13 +715,6 @@ public class ShopActivity extends BaseFragment {
             }
         });
         box.addView(row);
-
-        TextView note = new TextView(context);
-        note.setText("В бета-версии проверка кода идёт на телефоне, позже она переедет на сервер.");
-        note.setTextSize(11);
-        note.setTextColor(0xFF6C6C76);
-        note.setPadding(dp(4), dp(6), 0, 0);
-        box.addView(note);
         return box;
     }
 

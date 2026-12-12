@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.R;
 
 /** Каталог подарков-кроликов и «инвентарь» (хранится только на телефоне). */
 public class GiftCatalog {
@@ -20,9 +21,9 @@ public class GiftCatalog {
         public final int rarityColor;
         public final int coinPrice;   // цена в монетах
         public final int rubPrice;    // цена в рублях (когда появится оплата)
-        public final String res;      // имя картинки в drawable
+        public final int res;         // картинка (R.drawable...)
 
-        Gift(String id, String name, String rarity, int rarityColor, int coinPrice, int rubPrice, String res) {
+        Gift(String id, String name, String rarity, int rarityColor, int coinPrice, int rubPrice, int res) {
             this.id = id;
             this.name = name;
             this.rarity = rarity;
@@ -39,13 +40,13 @@ public class GiftCatalog {
     }
 
     public static final Gift[] ALL = {
-            new Gift("rabbit_banana", "Банановый кролик", "Редкий", RARE, 15, 15, "gift_banana"),
-            new Gift("rabbit_cabbage", "Капусточка", "Редкий", RARE, 15, 15, "gift_cabbage"),
-            new Gift("rabbit_strawberry", "Клубничный кролик", "Сверхредкий", SUPER_RARE, 25, 25, "gift_strawberry"),
-            new Gift("rabbit_pineapple", "Ананасовый кролик", "Сверхредкий", SUPER_RARE, 25, 25, "gift_pineapple"),
-            new Gift("rabbit_orange", "Апельсиновый кролик", "Эпический", EPIC, 50, 50, "gift_orange"),
-            new Gift("rabbit_newyear", "Новогодний кролик", "Лимитированный", LIMITED, 655, 1655, "gift_newyear"),
-            new Gift("rabbit_margy", "Margy кролик", "Лимитированный", LIMITED, 655, 1655, "gift_margy"),
+            new Gift("rabbit_banana", "Банановый кролик", "Редкий", RARE, 15, 15, R.drawable.gift_banana),
+            new Gift("rabbit_cabbage", "Капусточка", "Редкий", RARE, 15, 15, R.drawable.gift_cabbage),
+            new Gift("rabbit_strawberry", "Клубничный кролик", "Сверхредкий", SUPER_RARE, 25, 25, R.drawable.gift_strawberry),
+            new Gift("rabbit_pineapple", "Ананасовый кролик", "Сверхредкий", SUPER_RARE, 25, 25, R.drawable.gift_pineapple),
+            new Gift("rabbit_orange", "Апельсиновый кролик", "Эпический", EPIC, 50, 50, R.drawable.gift_orange),
+            new Gift("rabbit_newyear", "Новогодний кролик", "Лимитированный", LIMITED, 655, 1655, R.drawable.gift_newyear),
+            new Gift("rabbit_margy", "Margy кролик", "Лимитированный", LIMITED, 655, 1655, R.drawable.gift_margy),
     };
 
     private static final String PREFS = "krolek_gifts";
@@ -71,12 +72,7 @@ public class GiftCatalog {
     }
 
     public static int drawableOf(Gift g) {
-        try {
-            Context c = ApplicationLoader.applicationContext;
-            return c.getResources().getIdentifier(g.res, "drawable", c.getPackageName());
-        } catch (Throwable t) {
-            return 0;
-        }
+        return g.res;
     }
 
     /** Создателю (@Kr0l3k) один раз выдаёт по 10 штук каждого подарка. */
